@@ -30,7 +30,7 @@ const allFields = [
 ];
 
 // Actions registered outside the blueprints (see index.js).
-const REGISTRY_LEVEL_ACTIONS = ['identify'];
+const REGISTRY_LEVEL_ACTIONS = [];
 
 // Manifest fields older Gladys releases reject as unknown, with the first
 // release accepting them. The store validator refuses a manifest whose
@@ -131,6 +131,31 @@ test('config_schema defaults stay consistent with DEFAULT_CONFIG', () => {
       );
     }
   }
+});
+
+test('every text of the manifest is written in en, fr, de and es', () => {
+  const missing = [];
+  const walk = (node, path) => {
+    if (Array.isArray(node)) {
+      node.forEach((item, i) => walk(item, `${path}[${i}]`));
+    } else if (node && typeof node === 'object') {
+      if ('en' in node) {
+        for (const lang of ['en', 'fr', 'de', 'es']) {
+          if (typeof node[lang] !== 'string' || node[lang].length === 0) {
+            missing.push(`${path}.${lang}`);
+          }
+        }
+      } else {
+        Object.entries(node).forEach(([key, value]) => walk(value, `${path}.${key}`));
+      }
+    }
+  };
+  walk(manifest, 'manifest');
+  assert.deepEqual(missing, []);
+});
+
+test('the integration only talks to the local network', () => {
+  assert.deepEqual(manifest.transports, ['local']);
 });
 
 test('section fields are purely presentational', () => {

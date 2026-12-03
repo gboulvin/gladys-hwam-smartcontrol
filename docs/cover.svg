@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2a29"/>
+      <stop offset="1" stop-color="#121212"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#d7261e"/>
+      <stop offset="0.6" stop-color="#f58220"/>
+      <stop offset="1" stop-color="#ffd23f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <!-- stove body -->
+  <rect x="470" y="150" width="230" height="270" rx="14" fill="#3b3a38" stroke="#6b6966" stroke-width="4"/>
+  <rect x="495" y="190" width="180" height="150" rx="8" fill="#0d0d0d" stroke="#8a8784" stroke-width="4"/>
+  <!-- flame -->
+  <path d="M585 330 C540 330 530 285 552 255 C555 275 568 280 572 270 C566 245 580 225 598 208 C598 235 625 250 630 285 C634 310 615 330 585 330 Z" fill="url(#flame)"/>
+  <path d="M585 330 C565 330 560 308 573 292 C576 304 585 306 589 298 C597 308 606 318 598 326 C595 329 591 330 585 330 Z" fill="#ffe9a0" opacity="0.85"/>
+  <!-- legs, chimney -->
+  <rect x="490" y="420" width="16" height="30" fill="#6b6966"/>
+  <rect x="664" y="420" width="16" height="30" fill="#6b6966"/>
+  <rect x="560" y="70" width="50" height="80" fill="#4a4846" stroke="#6b6966" stroke-width="4"/>
+  <!-- wifi waves -->
+  <g fill="none" stroke="#f58220" stroke-width="9" stroke-linecap="round">
+    <path d="M405 120 Q 440 85 475 120"/>
+    <path d="M385 98 Q 440 40 495 98" opacity="0.7"/>
+    <path d="M365 76 Q 440 -4 515 76" opacity="0.4"/>
+  </g>
+  <circle cx="440" cy="138" r="9" fill="#f58220"/>
+  <!-- title -->
+  <text x="60" y="270" font-family="DejaVu Sans, Arial, sans-serif" font-size="78" font-weight="700" fill="#ffffff">HWAM</text>
+  <text x="60" y="340" font-family="DejaVu Sans, Arial, sans-serif" font-size="48" font-weight="400" fill="#f58220">SmartControl</text>
+  <text x="62" y="392" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#c9c6c2">Gladys Assistant</text>
+  <rect x="60" y="415" width="120" height="6" rx="3" fill="#d7261e"/>
+</svg>
