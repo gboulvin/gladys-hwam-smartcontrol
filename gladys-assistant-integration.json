@@ -3,176 +3,478 @@
   "type": "device",
   "name": "HWAM SmartControl",
   "description": {
-    "en": "Poêles à bois HWAM",
-    "fr": "Intégration HWAM SmartControl pour Gladys Assistant.",
-    "de": "HWAM SmartControl-Integration für Gladys Assistant.",
-    "es": "Integración de HWAM SmartControl para Gladys Assistant."
+    "en": "Control and monitor your HWAM wood stove locally",
+    "fr": "Pilotez et suivez votre poêle à bois HWAM en local",
+    "de": "HWAM-Kaminofen lokal steuern und überwachen",
+    "es": "Controle y vigile su estufa de leña HWAM en local"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-hwam-smartcontrol:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-hwam-smartcontrol/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "The integration talks directly to the SmartControl Wi-Fi module of your HWAM stove, on your home network. No account, no cloud. Give the module a fixed address in your router.",
+        "fr": "L'intégration parle directement au module Wi-Fi SmartControl de votre poêle HWAM, sur votre réseau local. Pas de compte, pas de cloud. Donnez une adresse fixe au module dans votre box.",
+        "de": "Die Integration spricht direkt mit dem SmartControl-WLAN-Modul Ihres HWAM-Ofens im Heimnetz. Kein Konto, keine Cloud. Geben Sie dem Modul im Router eine feste Adresse.",
+        "es": "La integración habla directamente con el módulo Wi-Fi SmartControl de su estufa HWAM, en su red local. Sin cuenta ni nube. Asigne una dirección fija al módulo en su router."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Stove address",
+        "fr": "Adresse du poêle",
+        "de": "Adresse des Ofens",
+        "es": "Dirección de la estufa"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "IP address or host name of the SmartControl module on your network.",
+        "fr": "Adresse IP ou nom d'hôte du module SmartControl sur votre réseau.",
+        "de": "IP-Adresse oder Hostname des SmartControl-Moduls in Ihrem Netzwerk.",
+        "es": "Dirección IP o nombre de host del módulo SmartControl en su red."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the stove is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du poêle, en secondes (une minute minimum).",
+        "de": "Wie oft der Ofen ausgelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la estufa, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "safety_alarm",
+      "label": {
+        "en": "Safety alarm",
+        "fr": "Alarme de sécurité",
+        "de": "Sicherheitsalarm",
+        "es": "Alarma de seguridad"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The stove raised a new safety alarm (chimney overheat, door open too long, valve fault...).",
+        "fr": "Le poêle a levé une nouvelle alarme de sécurité (surchauffe, porte ouverte trop longtemps, vanne...).",
+        "de": "Der Ofen hat einen neuen Sicherheitsalarm ausgelöst (Überhitzung, Tür zu lange offen, Ventil...).",
+        "es": "La estufa ha generado una nueva alarma de seguridad (sobrecalentamiento, puerta abierta, válvula...)."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Stove",
+            "fr": "Poêle",
+            "de": "Ofen",
+            "es": "Estufa"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "alarms",
+          "type": "string",
+          "label": {
+            "en": "Alarms",
+            "fr": "Alarmes",
+            "de": "Alarme",
+            "es": "Alarmas"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refill_needed",
+      "label": {
+        "en": "Refuel needed",
+        "fr": "Rechargement nécessaire",
+        "de": "Nachlegen nötig",
+        "es": "Recarga necesaria"
+      },
+      "description": {
+        "en": "The stove asks for more wood.",
+        "fr": "Le poêle demande du bois.",
+        "de": "Der Ofen verlangt nach Holz.",
+        "es": "La estufa pide más leña."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Stove",
+            "fr": "Poêle",
+            "de": "Ofen",
+            "es": "Estufa"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "stove_temperature",
+          "type": "number",
+          "label": {
+            "en": "Stove temperature (°C)",
+            "fr": "Température du poêle (°C)",
+            "de": "Ofentemperatur (°C)",
+            "es": "Temperatura de la estufa (°C)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "phase_changed",
+      "label": {
+        "en": "Combustion phase changed",
+        "fr": "Phase de combustion changée",
+        "de": "Verbrennungsphase gewechselt",
+        "es": "Fase de combustión cambiada"
+      },
+      "description": {
+        "en": "The stove moved to another phase (ignition, burning, embers, standby).",
+        "fr": "Le poêle est passé à une autre phase (allumage, combustion, braises, veille).",
+        "de": "Der Ofen wechselte die Phase (Zündung, Verbrennung, Glut, Bereitschaft).",
+        "es": "La estufa cambió de fase (encendido, combustión, brasas, espera)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Stove",
+            "fr": "Poêle",
+            "de": "Ofen",
+            "es": "Estufa"
+          }
         },
         {
-          "key": "target",
+          "key": "phase",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New phase",
+            "fr": "Nouvelle phase",
+            "de": "Neue Phase",
+            "es": "Nueva fase"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "ignition",
+              "label": {
+                "en": "Ignition",
+                "fr": "Allumage",
+                "de": "Zündung",
+                "es": "Encendido"
+              }
+            },
+            {
+              "value": "burn",
+              "label": {
+                "en": "Burning",
+                "fr": "Combustion",
+                "de": "Verbrennung",
+                "es": "Combustión"
+              }
+            },
+            {
+              "value": "glow",
+              "label": {
+                "en": "Embers",
+                "fr": "Braises",
+                "de": "Glut",
+                "es": "Brasas"
+              }
+            },
+            {
+              "value": "standby",
+              "label": {
+                "en": "Standby",
+                "fr": "Veille",
+                "de": "Bereitschaft",
+                "es": "En espera"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "phase",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New phase",
+            "fr": "Nouvelle phase",
+            "de": "Neue Phase",
+            "es": "Nueva fase"
+          }
+        },
+        {
+          "key": "previous_phase",
+          "type": "string",
+          "label": {
+            "en": "Previous phase",
+            "fr": "Phase précédente",
+            "de": "Vorherige Phase",
+            "es": "Fase anterior"
+          }
+        }
+      ]
+    },
+    {
+      "key": "stove_offline",
+      "label": {
+        "en": "Stove unreachable",
+        "fr": "Poêle injoignable",
+        "de": "Ofen nicht erreichbar",
+        "es": "Estufa sin conexión"
+      },
+      "description": {
+        "en": "The stove stopped answering on the network.",
+        "fr": "Le poêle ne répond plus sur le réseau.",
+        "de": "Der Ofen antwortet im Netzwerk nicht mehr.",
+        "es": "La estufa dejó de responder en la red."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Stove",
+            "fr": "Poêle",
+            "de": "Ofen",
+            "es": "Estufa"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "start_ignition",
+      "label": {
+        "en": "Start the ignition",
+        "fr": "Lancer l'allumage",
+        "de": "Zündung starten",
+        "es": "Iniciar el encendido"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Start the ignition phase of the stove.",
+        "fr": "Lance la phase d'allumage du poêle.",
+        "de": "Startet die Zündphase des Ofens.",
+        "es": "Inicia la fase de encendido de la estufa."
+      },
+      "timeout_seconds": 15,
+      "outputs": [
+        {
+          "key": "success",
+          "type": "boolean",
+          "label": {
+            "en": "Command accepted",
+            "fr": "Commande acceptée",
+            "de": "Befehl akzeptiert",
+            "es": "Comando aceptado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_burn_level",
+      "label": {
+        "en": "Set the burn level",
+        "fr": "Régler le niveau de combustion",
+        "de": "Abbrandstufe einstellen",
+        "es": "Ajustar el nivel de combustión"
+      },
+      "description": {
+        "en": "Set the burn level of the stove (0 to 5).",
+        "fr": "Règle le niveau de combustion du poêle (0 à 5).",
+        "de": "Stellt die Abbrandstufe des Ofens ein (0 bis 5).",
+        "es": "Ajusta el nivel de combustión de la estufa (0 a 5)."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "level",
+          "type": "number",
+          "label": {
+            "en": "Burn level",
+            "fr": "Niveau de combustion",
+            "de": "Abbrandstufe",
+            "es": "Nivel de combustión"
+          },
+          "required": true,
+          "default": 3,
+          "min": 0,
+          "max": 5
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "success",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Command accepted",
+            "fr": "Commande acceptée",
+            "de": "Befehl akzeptiert",
+            "es": "Comando aceptado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_night_lowering",
+      "label": {
+        "en": "Night lowering",
+        "fr": "Abaissement nocturne",
+        "de": "Nachtabsenkung",
+        "es": "Descenso nocturno"
+      },
+      "description": {
+        "en": "Enable or disable the night lowering of the stove.",
+        "fr": "Active ou désactive l'abaissement nocturne du poêle.",
+        "de": "Aktiviert oder deaktiviert die Nachtabsenkung des Ofens.",
+        "es": "Activa o desactiva el descenso nocturno de la estufa."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Zustand",
+            "es": "Estado"
+          },
+          "required": true,
+          "default": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "Enabled",
+                "fr": "Activé",
+                "de": "Aktiviert",
+                "es": "Activado"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Disabled",
+                "fr": "Désactivé",
+                "de": "Deaktiviert",
+                "es": "Desactivado"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "success",
+          "type": "boolean",
+          "label": {
+            "en": "Command accepted",
+            "fr": "Commande acceptée",
+            "de": "Befehl akzeptiert",
+            "es": "Comando aceptado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "sync_time",
+      "label": {
+        "en": "Set the stove clock",
+        "fr": "Mettre le poêle à l'heure",
+        "de": "Ofenuhr stellen",
+        "es": "Poner la estufa en hora"
+      },
+      "description": {
+        "en": "Set the stove clock to the current time.",
+        "fr": "Règle l'horloge du poêle sur l'heure actuelle.",
+        "de": "Stellt die Uhr des Ofens auf die aktuelle Zeit.",
+        "es": "Pone el reloj de la estufa en la hora actual."
+      },
+      "timeout_seconds": 15,
+      "outputs": [
+        {
+          "key": "success",
+          "type": "boolean",
+          "label": {
+            "en": "Command accepted",
+            "fr": "Commande acceptée",
+            "de": "Befehl akzeptiert",
+            "es": "Comando aceptado"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "stove_status",
+      "label": {
+        "en": "Stove",
+        "fr": "Poêle",
+        "de": "Ofen",
+        "es": "Estufa"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Temperatures, burn level, phase, alarms and an ignition shortcut.",
+        "fr": "Températures, niveau de combustion, phase, alarmes et raccourci d'allumage.",
+        "de": "Temperaturen, Abbrandstufe, Phase, Alarme und Zündungs-Shortcut.",
+        "es": "Temperaturas, nivel de combustión, fase, alarmas y atajo de encendido."
+      },
+      "icon": "flame",
       "action_timeout_seconds": 15
     }
   ]
